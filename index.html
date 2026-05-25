@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTS MVVP – Évaluation Générale</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0D1117;
+    --surface: #161B22;
+    --card: #1C2333;
+    --border: #30363D;
+    --accent: #F97316;
+    --accent2: #3B82F6;
+    --accent3: #10B981;
+    --danger: #EF4444;
+    --text: #E6EDF3;
+    --muted: #8B949E;
+    --correct: #10B981;
+    --wrong: #EF4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .screen { display: none; width: 100%; max-width: 700px; }
+  .screen.active { display: block; }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .header .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 38px;
+    color: var(--text);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .header h1 span { color: var(--accent); }
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  /* THEMES GRID */
+  .themes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .theme-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .theme-card .icon { font-size: 24px; margin-bottom: 8px; }
+  .theme-card .label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .theme-card .count {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* INFO */
+  .info-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .info-box {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .info-box .val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    color: var(--accent);
+  }
+  .info-box .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* INPUT */
+  .input-group { margin-bottom: 20px; }
+  .input-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .input-group input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 16px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .input-group input:focus { border-color: var(--accent); }
+
+  /* BTN */
+  .btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .btn.secondary {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    margin-top: 10px;
+  }
+
+  /* QUIZ SCREEN */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .q-info {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .score-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    color: var(--text);
+  }
+
+  .timer-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .timer-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 3px solid var(--accent2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--accent2);
+    transition: border-color .3s, color .3s;
+  }
+  .timer-circle.warning { border-color: var(--accent); color: var(--accent); }
+  .timer-circle.danger { border-color: var(--danger); color: var(--danger); }
+
+  .progress-bar {
+    background: var(--surface);
+    border-radius: 4px;
+    height: 5px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+
+  .theme-tag {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .th-liaison { background: #F97316; color: #fff; }
+  .th-clim    { background: #3B82F6; color: #fff; }
+  .th-diesel  { background: #10B981; color: #fff; }
+
+  .q-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 22px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color .15s, background .15s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: #1e2a3a; }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--correct); background: #0e2a1e; color: #fff; }
+  .opt.wrong   { border-color: var(--wrong); background: #2a0e0e; color: #fff; }
+  .opt-letter {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .opt.correct .opt-letter { background: var(--correct); color: #fff; }
+  .opt.wrong   .opt-letter { background: var(--wrong); color: #fff; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 18px;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: none;
+  }
+  .feedback.correct { background: #0e2a1e; border: 1.5px solid var(--correct); }
+  .feedback.wrong   { background: #2a0e0e; border: 1.5px solid var(--wrong); }
+  .fb-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  .feedback.correct .fb-title { color: var(--correct); }
+  .feedback.wrong .fb-title   { color: var(--wrong); }
+  .fb-text { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+  .next-btn {
+    margin-top: 16px;
+    display: none;
+  }
+
+  /* RESULTS */
+  .res-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .res-icon { font-size: 48px; margin-bottom: 10px; }
+  .res-score {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 52px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .res-pct { font-size: 15px; color: var(--muted); margin-bottom: 12px; }
+  .mention {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 5px 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .mention.excellent { background: #0e2a1e; color: var(--correct); border: 1px solid var(--correct); }
+  .mention.bien      { background: #1e2a1a; color: #84cc16; border: 1px solid #84cc16; }
+  .mention.passable  { background: #2a1e0e; color: var(--accent); border: 1px solid var(--accent); }
+  .mention.insuffisant { background: #2a0e0e; color: var(--danger); border: 1px solid var(--danger); }
+
+  /* RECAP */
+  .recap-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .recap-section h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--danger);
+    margin-bottom: 12px;
+  }
+  .erreur-item {
+    border: 1px solid #2a1515;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #160a0a;
+  }
+  .erreur-theme {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+  .erreur-q { font-weight: 600; font-size: 14px; color: var(--text); margin-bottom: 6px; }
+  .erreur-bonne { font-size: 13px; color: var(--correct); font-weight: 600; margin-bottom: 5px; }
+  .erreur-expl { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  .sending-msg { text-align: center; font-size: 13px; color: var(--muted); margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: Accueil -->
+<div id="screen-home" class="screen active">
+  <div class="header">
+    <div class="badge">GRETA-CFA 49</div>
+    <h1>BTS MVVP<br><span>Évaluation Générale</span></h1>
+    <p>Liaison au sol · Climatisation · Injection Diesel</p>
+  </div>
+
+  <div class="themes-grid">
+    <div class="theme-card">
+      <div class="icon">🔧</div>
+      <div class="label">Liaison au sol</div>
+      <div class="count">10 questions</div>
+    </div>
+    <div class="theme-card">
+      <div class="icon">❄️</div>
+      <div class="label">Climatisation</div>
+      <div class="count">10 questions</div>
+    </div>
+    <div class="theme-card">
+      <div class="icon">⛽</div>
+      <div class="label">Injection Diesel</div>
+      <div class="count">10 questions</div>
+    </div>
+  </div>
+
+  <div class="info-row">
+    <div class="info-box"><div class="val">30</div><div class="lbl">Questions</div></div>
+    <div class="info-box"><div class="val">30s</div><div class="lbl">Par question</div></div>
+    <div class="info-box"><div class="val">~15min</div><div class="lbl">Durée estimée</div></div>
+  </div>
+
+  <div class="input-group">
+    <label>Ton prénom et nom</label>
+    <input type="text" id="prenom" placeholder="Ex : Jonathan Priou" oninput="checkPrenom()">
+  </div>
+
+  <button class="btn" id="btn-start" onclick="startQuiz()" disabled>Commencer l'évaluation →</button>
+</div>
+
+<!-- SCREEN 2: Quiz -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="q-info" id="q-num">Question 1 / 30</div>
+    <div class="score-badge">Score : <span id="q-score">0</span></div>
+  </div>
+
+  <div class="timer-wrap">
+    <div class="timer-circle" id="timer-circle">30</div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <div class="theme-tag" id="q-theme">Thème</div>
+  <div class="q-text" id="q-text">Question…</div>
+
+  <div class="options" id="q-options"></div>
+
+  <div class="feedback" id="feedback">
+    <div class="fb-title" id="fb-title"></div>
+    <div class="fb-text" id="fb-text"></div>
+  </div>
+
+  <button class="btn next-btn" id="next-btn">Question suivante →</button>
+</div>
+
+<!-- SCREEN 3: Résultats -->
+<div id="screen-results" class="screen">
+  <div class="header">
+    <div class="badge">Résultats</div>
+    <h1>Quiz <span>Terminé !</span></h1>
+  </div>
+
+  <div class="res-card">
+    <div class="res-icon" id="res-icon">🏆</div>
+    <div class="res-score" id="res-score">0 / 30</div>
+    <div class="res-pct" id="res-pct">soit 0%</div>
+    <div class="mention" id="res-mention">Résultat</div>
+  </div>
+
+  <div class="recap-section" id="erreurs-card" style="display:none">
+    <h3>❌ Erreurs à retravailler (<span id="nb-erreurs"></span>)</h3>
+    <div id="erreurs-list"></div>
+  </div>
+
+  <div class="sending-msg" id="sending-msg"></div>
+
+  <button class="btn" id="btn-download" onclick="telechargerFiche()" style="display:none; background:#10B981; margin-bottom:10px;">⬇ Télécharger ma fiche de révision</button>
+  <button class="btn secondary" onclick="restart()">↺ Recommencer</button>
+</div>
+
+<script>
+const TIMER_DURATION = 30;
+const LETTERS = ['A','B','C','D'];
+
+const questions = [
+
+  // ===== LIAISON AU SOL – 10 questions =====
+  {
+    theme:"Liaison au sol", tc:"th-liaison",
+    q:"Qu'est-ce que le sous-virage ?",
+    opts:["L'angle de dérive AR > angle de dérive AV","L'angle de dérive AV > angle de dérive AR","Le véhicule tourne trop vite autour de GZ","Le carrossage est trop négatif"],
+    correct:1,
+    expl:"Un véhicule est sous-vireur quand l'angle de dérive de l'essieu avant dépasse celui de l'arrière. La vitesse de lacet est insuffisante, le véhicule ne suit pas la courbe désirée."
+  },
+  {
+    theme:"Liaison au sol", tc:"th-liaison",
+    q:"Quelle est la définition de la chasse ?",
+    opts:["Angle entre l'axe de pivot et la verticale, vu de face","Inclinaison de l'axe de pivotement par rapport à la verticale, véhicule vu de profil","Distance entre centre de contact et prolongement de l'axe de pivot","Angle entre plan médian de la roue et l'axe de géométrie"],
+    correct:1,
+    expl:"La chasse est l'inclinaison de l'axe de pivotement de la roue par rapport à la verticale, véhicule vu de profil. Elle assure le rappel des roues en ligne droite après un braquage."
+  },
+  {
+    theme:"Liaison au sol", tc:"th-liaison",
+    q:"Quel est le rôle de la chasse ?",
+    opts:["Réduire le déport au sol","Rappel des roues en ligne droite et stabilité du véhicule","Améliorer l'adhérence des pneumatiques","Réduire l'usure des bords extérieurs des pneus"],
+    correct:1,
+    expl:"La chasse assure le rappel des roues en ligne droite après un braquage et garantit la stabilité du véhicule. La charge fait varier l'assiette du véhicule et augmente l'angle de chasse."
+  },
+  {
+    theme:"Liaison au sol", tc:"th-liaison",
+    q:"Que signifie un parallélisme avec présence de bavures d'usure ?",
+    opts:["Surgonflage du pneumatique","Carrossage excessif","Parallélisme incorrect","Suspension affaissée"],
+    correct:2,
+    expl:"Une usure croissante d'un bord à l'autre avec présence de bavures est due à un parallélisme incorrect. Sans bavures, c'est un problème de carrossage, suspension ou fusée."
+  },
+  {
+    theme:"Liaison au sol", tc:"th-liaison",
+    q:"Comment est calculé l'angle inclus ?",
+    opts:["AI = CA – PI","AI = PI + CA","AI = chasse + carrossage","AI = parallélisme + déport"],
+    correct:1,
+    expl:"L'angle inclus est la somme de l'angle de pivot (PI) et de l'angle de carrossage (CA). Il permet de détecter une déformation du porte-fusée suite à un choc."
+  },
+  {
+    theme:"Liaison au sol", tc:"th-liaison",
+    q:"Quelle usure prématurée indique un sous-gonflage du pneumatique ?",
+    opts:["Usure du milieu de la bande de roulement","Usure des bords extérieurs","Usure d'un bord à l'autre sans bavures","Usure localisée au centre"],
+    correct:1,
+    expl:"L'usure des bords extérieurs est due à un sous-gonflage ou une surcharge. Le milieu du pneu se creuse car les flancs portent davantage que le centre."
+  },
+  {
+    theme:"Liaison au sol", tc:"th-liaison",
+    q:"Quelle est la structure de train avant Mac Pherson ?",
+    opts:["Deux triangles superposés","Une jambe de force + triangulation inférieure par barre antiroulis et tirant","Un essieu rigide","Un triangle inférieur en L"],
+    correct:1,
+    expl:"Le Mac Pherson est composé d'une jambe de force et d'une triangulation inférieure sommaire assurée par la barre antiroulis et un tirant. Exemple : PSA (205, Visa), Renault 14."
+  },
+  {
+    theme:"Liaison au sol", tc:"th-liaison",
+    q:"Quel est le rôle principal de l'amortisseur de vibrations ?",
+    opts:["Supporter le poids du véhicule","Absorber les vibrations en convertissant l'énergie en chaleur","Maintenir la géométrie des roues","Guider les roues en virage"],
+    correct:1,
+    expl:"L'amortisseur absorbe le plus rapidement possible les vibrations générées par la carrosserie et les roues en convertissant l'énergie en chaleur. Sans lui, les roues risqueraient de perdre le contact avec la chaussée."
+  },
+  {
+    theme:"Liaison au sol", tc:"th-liaison",
+    q:"Quelle est la différence entre l'amortisseur monotube et bitube ?",
+    opts:["Le monotube n'a pas d'huile","Le monotube a chambre + huile dans 1 cylindre ; le bitube a 2 tubes emboîtés avec réserve d'huile externe","Le bitube est plus performant en sport","Le monotube est uniquement pour l'arrière"],
+    correct:1,
+    expl:"Dans le monotube, chambre de travail et réserve d'huile sont dans un seul cylindre, le volume est compensé par un gaz à 25-30 bars. Le bitube a 2 tubes emboîtés, la réserve d'huile externe est partiellement remplie."
+  },
+  {
+    theme:"Liaison au sol", tc:"th-liaison",
+    q:"Qu'est-ce que le déport au sol positif ?",
+    opts:["Le point de contact pneu/sol est à l'intérieur du prolongement de l'axe de pivot","Le point de contact pneu/sol est à l'extérieur du prolongement de l'axe de pivot","L'axe de pivot passe par le centre de la roue","Le déport est nul"],
+    correct:1,
+    expl:"Le déport est positif quand le point de contact pneu/sol se trouve à l'extérieur par rapport au prolongement de l'axe de pivotement. Il crée un porte-à-faux sur la fusée, d'où la nécessité de le réduire."
+  },
+
+  // ===== CLIMATISATION – 10 questions =====
+  {
+    theme:"Climatisation", tc:"th-clim",
+    q:"Depuis quelle année le R12 est-il interdit à la commercialisation ?",
+    opts:["1992","1995","2000","2005"],
+    correct:2,
+    expl:"Le R12 est interdit à la commercialisation depuis 2000. Il a été abandonné au profit du R134a en 1992, moins nocif pour l'environnement. Aujourd'hui 75% des véhicules en France sont climatisés."
+  },
+  {
+    theme:"Climatisation", tc:"th-clim",
+    q:"Quelle est la température idéale de confort dans un habitacle climatisé ?",
+    opts:["5 à 15°C","17 à 27°C","28 à 35°C","10 à 16°C"],
+    correct:1,
+    expl:"L'installation de conditionnement vise à maintenir une température de 17 à 27°C, une humidité de 35 à 70%, une vitesse d'air de 0,3 m/s et un débit de 150 m³/h."
+  },
+  {
+    theme:"Climatisation", tc:"th-clim",
+    q:"Qu'est-ce que la transmission de chaleur par conduction ?",
+    opts:["Échange entre un solide et un fluide séparés par une surface","Transfert de chaleur entre corps sans contact, même dans le vide","Chaleur qui coule à travers un moyen par contact direct sans changement de phase","Chaleur transportée par mouvement d'un fluide"],
+    correct:2,
+    expl:"La conduction est le procédé par lequel la chaleur coule d'une zone chaude vers une zone froide à travers un moyen (liquide, solide, gazeux) par contact direct, sans changement de phase."
+  },
+  {
+    theme:"Climatisation", tc:"th-clim",
+    q:"Quelle est la pression d'injection du R134a dans une bouteille à 20°C ?",
+    opts:["1 bar","6,7 bars","15 bars","25 bars"],
+    correct:1,
+    expl:"À 20°C, une bouteille de R134a est à 6,7 bars. En ouvrant la vanne, le fluide se détend à pression atmosphérique et sa température descend à -26,4°C."
+  },
+  {
+    theme:"Climatisation", tc:"th-clim",
+    q:"Quel est le rôle de l'évaporateur ?",
+    opts:["Comprimer le fluide frigorigène","Condenser le fluide sous haute pression","Absorber la chaleur de l'habitacle en vaporisant le fluide","Réguler la pression haute du circuit"],
+    correct:2,
+    expl:"L'évaporateur est l'échangeur dans lequel le fluide passe de l'état liquide à l'état gazeux en absorbant la chaleur de l'air de l'habitacle. C'est lui qui 'fait du froid' dans le véhicule."
+  },
+  {
+    theme:"Climatisation", tc:"th-clim",
+    q:"Dans le diagramme enthalpique, que représente la zone 2 ?",
+    opts:["Fluide 100% liquide","Fluide 100% vapeur","Fluide mélange liquide et vapeur","Zone de surchauffe"],
+    correct:2,
+    expl:"Dans le diagramme enthalpique (Mollier), la zone 2 correspond au fluide en mélange liquide et vapeur. On peut y 'titrer le fluide' : déterminer la proportion de gaz et de liquide à pression et température données."
+  },
+  {
+    theme:"Climatisation", tc:"th-clim",
+    q:"Qu'est-ce que la chaleur latente dans le cycle frigorifique ?",
+    opts:["Chaleur nécessaire pour élever la température d'un corps","Chaleur échangée lors d'un changement d'état sans variation de température","Énergie fournie par le compresseur","Chaleur évacuée par le condenseur"],
+    correct:1,
+    expl:"La chaleur latente est échangée lors d'un changement d'état (liquide→gaz ou gaz→liquide) sans variation de température. C'est ce principe qui est exploité dans le système de climatisation."
+  },
+  {
+    theme:"Climatisation", tc:"th-clim",
+    q:"Dans le cycle frigorigène, quelle est la quantité de chaleur évacuée lors de la condensation (H2-H3) ?",
+    opts:["30 kJ/kg","100 kJ/kg","200 kJ/kg","400 kJ/kg"],
+    correct:2,
+    expl:"La quantité de chaleur évacuée lors de la condensation est H2-H3 = 440-240 = 200 kJ/kg. La compression apporte 30 kJ/kg et la vaporisation absorbe également 200 kJ/kg."
+  },
+  {
+    theme:"Climatisation", tc:"th-clim",
+    q:"Quel est le rôle du dessiccateur dans le système de climatisation ?",
+    opts:["Comprimer le fluide frigorigène","Réguler le débit de fluide","Éliminer l'humidité du circuit pour éviter corrosion et gel","Refroidir le fluide après le compresseur"],
+    correct:2,
+    expl:"Le dessiccateur élimine l'humidité du circuit par un granulat de silicate. Il évite la corrosion et la formation de gel dans les composants. Il fonctionne selon un procédé régénératif, donc exempt d'entretien."
+  },
+  {
+    theme:"Climatisation", tc:"th-clim",
+    q:"Quels sont les deux rôles du clapet de décharge pneumatique dans le système 4CL VAG ?",
+    opts:["Filtrer l'air et réguler le débit","Retenue de la pression résiduelle et limitation de pression maximale","Commander les électrovannes et mesurer la pression","Déshumidifier l'air et protéger le compresseur"],
+    correct:1,
+    expl:"Le clapet de décharge pneumatique remplit deux fonctions : maintenir une pression résiduelle minimum (> 3,5 bar) pour ne pas endommager les soufflets pneumatiques, et limiter la pression maximale du circuit."
+  },
+
+  // ===== INJECTION DIESEL – 10 questions (tirées du fichier HTML existant) =====
+  {
+    theme:"Injection Diesel", tc:"th-diesel",
+    q:"Quelle est la plage de pression d'injection sur un système common rail moderne ?",
+    opts:["10 à 100 bars","110 à 175 bars","250 à 2000 bars","50 à 500 bars"],
+    correct:2,
+    expl:"Le common rail injecte de 250 bars au démarrage jusqu'à 2000 bars à pleine charge. Cette haute pression permet une pulvérisation très fine et un meilleur mélange air/carburant."
+  },
+  {
+    theme:"Injection Diesel", tc:"th-diesel",
+    q:"Quel est le rôle de l'injection pilote (pré-injection) en common rail ?",
+    opts:["Régénérer le FAP","Injecter la totalité du carburant avant le PMH","Amorcer la combustion avec une infime quantité pour réduire le bruit","Augmenter la puissance maximale"],
+    correct:2,
+    expl:"L'injection pilote injecte 1 à 2 mm³ de carburant pour amorcer la combustion. Cela réduit le bruit et les fumées à froid. Elle est présente jusqu'à environ 3000 tr/min."
+  },
+  {
+    theme:"Injection Diesel", tc:"th-diesel",
+    q:"Que signifie le code IMA présent sur un injecteur diesel Bosch ?",
+    opts:["Injection Manuelle Automatique","Injector Mengen Abgleich – équilibrage de débit d'injecteur","Indice de Modulation d'Amplitude","Injection Multi-Arbres"],
+    correct:1,
+    expl:"IMA signifie 'Injector Mengen Abgleich' (équilibrage de débit). Ce code hexadécimal renseigne la dérive de fabrication par rapport à un injecteur étalon. Il doit être programmé dans le calculateur lors du montage."
+  },
+  {
+    theme:"Injection Diesel", tc:"th-diesel",
+    q:"Quelle est la température d'auto-inflammation du gazole ?",
+    opts:["120°C","257°C","350°C","450°C"],
+    correct:1,
+    expl:"La température d'auto-inflammation du gazole est de 257°C. C'est ce phénomène qui déclenche la combustion dans le moteur diesel, sans bougie d'allumage."
+  },
+  {
+    theme:"Injection Diesel", tc:"th-diesel",
+    q:"Quel est le rapport volumétrique typique d'un moteur diesel ?",
+    opts:["8 à 11:1","14 à 25:1","5 à 7:1","30 à 40:1"],
+    correct:1,
+    expl:"Le rapport volumétrique du moteur diesel est de 14 à 25:1. Ce fort taux de compression permet d'atteindre environ 500°C, température suffisante pour l'auto-inflammation du gazole."
+  },
+  {
+    theme:"Injection Diesel", tc:"th-diesel",
+    q:"Comment fonctionne l'ouverture d'un injecteur magnétique ?",
+    opts:["Le ressort pousse directement l'aiguille","L'électrovanne crée un champ magnétique qui soulève le noyau, déséquilibre les pressions et soulève l'aiguille","La pression rail soulève directement l'aiguille","Le calculateur commande directement l'aiguille"],
+    correct:1,
+    expl:"Quand l'électrovanne est alimentée, le champ magnétique soulève le noyau, permettant une fuite vers le retour. La chambre de commande se dépressurise, l'aiguille se soulève."
+  },
+  {
+    theme:"Injection Diesel", tc:"th-diesel",
+    q:"Quel phénomène est exploité par les injecteurs piézoélectriques ?",
+    opts:["L'effet Hall","L'effet piézoélectrique : déformation d'un cristal sous tension électrique","L'effet Peltier","L'effet magnétostrictif"],
+    correct:1,
+    expl:"L'effet piézoélectrique (découvert par les frères Curie en 1880) désigne la déformation mécanique d'un cristal (quartz, céramique) soumis à une tension électrique. Ce mouvement commande la fuite de l'injecteur."
+  },
+  {
+    theme:"Injection Diesel", tc:"th-diesel",
+    q:"Quel est le rôle de la pompe de gavage (basse pression) ?",
+    opts:["Comprimer le carburant à 2000 bars","Alimenter en carburant la pompe haute pression","Commander l'ouverture des injecteurs","Mesurer la pression dans le rail"],
+    correct:1,
+    expl:"La pompe de gavage achemine le carburant du réservoir vers la pompe haute pression. Un clapet antiretour intégré maintient une pression résiduelle pour éviter le réamorçage au démarrage."
+  },
+  {
+    theme:"Injection Diesel", tc:"th-diesel",
+    q:"Quelle phase de la combustion diesel provoque le cognement caractéristique ?",
+    opts:["La postcombustion","Le cracking du combustible","La décomposition des peroxydes","Le délai d'injection"],
+    correct:2,
+    expl:"La décomposition des peroxydes est une réaction brutale responsable du cognement. L'inflammation s'amorce en une multitude de points à très grande vitesse, provoquant une montée en pression soudaine."
+  },
+  {
+    theme:"Injection Diesel", tc:"th-diesel",
+    q:"Quel indice de cétane minimum est requis pour le gazole moteur ?",
+    opts:["25","35","50","70"],
+    correct:2,
+    expl:"L'indice de cétane doit être égal ou supérieur à 50. Un indice élevé garantit un démarrage à froid facile, un fonctionnement silencieux et un couple régulier."
+  }
+];
+
+let current = 0, score = 0, answered = false, userAnswers = [];
+let shuffled = [], timerInterval = null, timeLeft = TIMER_DURATION;
+
+function checkPrenom() {
+  document.getElementById('btn-start').disabled = document.getElementById('prenom').value.trim().length < 2;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  shuffled = shuffle(questions);
+  current = 0; score = 0; userAnswers = [];
+  show('screen-quiz');
+  renderQ();
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = TIMER_DURATION;
+  updateTimer();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimer();
+    if (timeLeft <= 0) { clearInterval(timerInterval); if (!answered) timeUp(); }
+  }, 1000);
+}
+
+function updateTimer() {
+  const el = document.getElementById('timer-circle');
+  el.textContent = timeLeft;
+  el.className = 'timer-circle';
+  if (timeLeft <= 5) el.classList.add('danger');
+  else if (timeLeft <= 10) el.classList.add('warning');
+}
+
+function timeUp() {
+  answered = true;
+  const q = shuffled[current];
+  userAnswers.push({ theme: q.theme, correct: false, q: q.q });
+  document.querySelectorAll('.opt').forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('correct');
+  });
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block'; fb.className = 'feedback wrong';
+  document.getElementById('fb-title').textContent = '⏱ Temps écoulé !';
+  document.getElementById('fb-text').textContent = q.expl;
+  showNext();
+}
+
+function renderQ() {
+  const q = shuffled[current];
+  answered = false;
+  document.getElementById('q-num').textContent = `Question ${current+1} / ${shuffled.length}`;
+  document.getElementById('q-score').textContent = score;
+  document.getElementById('progress-fill').style.width = `${(current/shuffled.length)*100}%`;
+  const themeEl = document.getElementById('q-theme');
+  themeEl.textContent = q.theme;
+  themeEl.className = 'theme-tag ' + q.tc;
+  document.getElementById('q-text').textContent = q.q;
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => answer(i);
+    opts.appendChild(btn);
+  });
+  startTimer();
+}
+
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  const q = shuffled[current];
+  const ok = idx === q.correct;
+  if (ok) score++;
+  userAnswers.push({ theme: q.theme, correct: ok, q: q.q });
+  document.querySelectorAll('.opt').forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === idx && !ok) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block';
+  fb.className = 'feedback ' + (ok ? 'correct' : 'wrong');
+  document.getElementById('fb-title').textContent = ok ? '✓ Bonne réponse !' : '✗ Pas tout à fait…';
+  document.getElementById('fb-text').textContent = q.expl;
+  document.getElementById('q-score').textContent = score;
+  showNext();
+}
+
+function showNext() {
+  const nb = document.getElementById('next-btn');
+  nb.style.display = 'block';
+  nb.textContent = current < shuffled.length-1 ? 'Question suivante →' : 'Voir mon résultat';
+  nb.onclick = () => { current++; current < shuffled.length ? renderQ() : showResults(); };
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  show('screen-results');
+  const pct = Math.round((score/shuffled.length)*100);
+  document.getElementById('res-score').textContent = `${score} / ${shuffled.length}`;
+  document.getElementById('res-pct').textContent = `soit ${pct}% de bonnes réponses`;
+  let icon, mention, cls;
+  if (pct >= 80)      { icon='🏆'; mention='Excellent – Maîtrise acquise'; cls='excellent'; }
+  else if (pct >= 60) { icon='👍'; mention='Bien – Quelques points à revoir'; cls='bien'; }
+  else if (pct >= 40) { icon='📖'; mention='Passable – Revoir le cours'; cls='passable'; }
+  else                { icon='⚠️'; mention='Insuffisant – Cours à relire'; cls='insuffisant'; }
+  document.getElementById('res-icon').textContent = icon;
+  const m = document.getElementById('res-mention');
+  m.textContent = mention; m.className = `mention ${cls}`;
+
+  const erreurs = userAnswers.filter(a => !a.correct);
+  if (erreurs.length > 0) {
+    document.getElementById('erreurs-card').style.display = 'block';
+    document.getElementById('btn-download').style.display = 'block';
+    document.getElementById('nb-erreurs').textContent = `${erreurs.length} erreur${erreurs.length>1?'s':''}`;
+    const errList = document.getElementById('erreurs-list');
+    errList.innerHTML = '';
+    userAnswers.forEach((a, i) => {
+      if (a.correct) return;
+      const q = shuffled[i];
+      const div = document.createElement('div');
+      div.className = 'erreur-item';
+      div.innerHTML = `<div class="erreur-theme">${q.theme}</div>
+        <div class="erreur-q">Q${i+1}. ${q.q}</div>
+        <div class="erreur-bonne">✓ Bonne réponse : ${q.opts[q.correct]}</div>
+        <div class="erreur-expl">💡 ${q.expl}</div>`;
+      errList.appendChild(div);
+    });
+  }
+}
+
+function telechargerFiche() {
+  const prenom = document.getElementById('prenom').value.trim();
+  const pct = Math.round((score/shuffled.length)*100);
+  const date = new Date().toLocaleDateString('fr-FR');
+
+  const themeColors = {
+    'Liaison au sol': '#F97316',
+    'Climatisation':  '#3B82F6',
+    'Injection Diesel': '#10B981'
+  };
+
+  let erreursHTML = '';
+  userAnswers.forEach((a, i) => {
+    if (a.correct) return;
+    const q = shuffled[i];
+    const color = themeColors[q.theme] || '#888';
+    erreursHTML += `
+      <div style="border:1.5px solid #e2e8f0;border-left:4px solid ${color};border-radius:8px;padding:14px 16px;margin-bottom:14px;background:#fff;">
+        <div style="font-size:11px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">${q.theme}</div>
+        <div style="font-size:15px;font-weight:700;color:#1e293b;margin-bottom:8px;">Q${i+1}. ${q.q}</div>
+        <div style="font-size:13px;color:#16a34a;font-weight:600;margin-bottom:6px;">✓ Bonne réponse : ${q.opts[q.correct]}</div>
+        <div style="font-size:13px;color:#475569;border-top:1px solid #f1f5f9;padding-top:8px;line-height:1.6;">💡 ${q.expl}</div>
+      </div>`;
+  });
+
+  const nbErreurs = userAnswers.filter(a => !a.correct).length;
+
+  const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<title>Fiche révision – ${prenom}</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:720px;margin:40px auto;color:#1e293b;padding:0 20px;}
+  h1{font-size:24px;color:#0f172a;margin-bottom:4px;}
+  .meta{font-size:13px;color:#94a3b8;margin-bottom:24px;}
+  .score-box{background:#f8fafc;border:2px solid #e2e8f0;border-radius:10px;padding:16px 20px;margin-bottom:28px;display:flex;align-items:center;gap:24px;}
+  .score-num{font-size:40px;font-weight:700;color:#F97316;}
+  .score-info{font-size:14px;color:#475569;}
+  .score-info strong{color:#0f172a;}
+  h2{font-size:16px;color:#dc2626;border-bottom:2px solid #fee2e2;padding-bottom:6px;margin-bottom:16px;}
+  .legend{display:flex;gap:16px;margin-bottom:20px;font-size:12px;}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:middle;}
+  .footer{margin-top:36px;font-size:11px;color:#94a3b8;text-align:center;border-top:1px solid #e2e8f0;padding-top:16px;}
+</style>
+</head><body>
+<h1>📋 Fiche de révision – BTS MVVP</h1>
+<div class="meta">Liaison au sol · Climatisation · Injection Diesel &nbsp;|&nbsp; ${prenom} &nbsp;|&nbsp; ${date}</div>
+<div class="score-box">
+  <div class="score-num">${score}/${shuffled.length}</div>
+  <div class="score-info">Score final : <strong>${pct}%</strong> de bonnes réponses<br>${nbErreurs} point${nbErreurs>1?'s':''} à retravailler</div>
+</div>
+<div class="legend">
+  <span><span class="dot" style="background:#F97316"></span>Liaison au sol</span>
+  <span><span class="dot" style="background:#3B82F6"></span>Climatisation</span>
+  <span><span class="dot" style="background:#10B981"></span>Injection Diesel</span>
+</div>
+<h2>❌ Mes erreurs à retravailler (${nbErreurs})</h2>
+${erreursHTML}
+<div class="footer">BTS MVVP – Évaluation générale · 30 questions · Généré le ${date}</div>
+</body></html>`;
+
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fiche_revision_${prenom.replace(/ /g,'_')}_MVVP.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function restart() {
+  document.getElementById('prenom').value = '';
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('erreurs-card').style.display = 'none';
+  document.getElementById('btn-download').style.display = 'none';
+  show('screen-home');
+}
+</script>
+</body>
+</html>
