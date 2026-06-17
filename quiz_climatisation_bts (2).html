@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – Climatisation Automobile | BTS MVVP</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2563EB; --blue-light: #EFF6FF; --blue-mid: #BFDBFE;
+    --green: #16A34A; --green-light: #F0FDF4; --green-mid: #BBF7D0;
+    --red: #DC2626; --red-light: #FEF2F2; --red-mid: #FECACA;
+    --orange: #EA580C; --orange-light: #FFF7ED;
+    --purple: #7C3AED; --purple-light: #F5F3FF;
+    --gray-50: #F8FAFC; --gray-100: #F1F5F9; --gray-200: #E2E8F0;
+    --gray-400: #94A3B8; --gray-600: #475569; --gray-800: #1E293B; --gray-900: #0F172A;
+    --radius: 14px; --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: linear-gradient(135deg, #EFF6FF 0%, #F5F3FF 50%, #FFF7ED 100%); color: var(--gray-800); min-height: 100vh; padding: 1rem; }
+  .container { max-width: 640px; margin: 0 auto; padding-bottom: 3rem; }
+  .header { text-align: center; padding: 2rem 0 1.5rem; }
+  .header .badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #2563EB, #7C3AED); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 16px; border-radius: 99px; margin-bottom: 1rem; }
+  .header h1 { font-size: 26px; font-weight: 600; color: var(--gray-900); line-height: 1.3; margin-bottom: 0.4rem; }
+  .header p { font-size: 14px; color: var(--gray-600); }
+  .card { background: #fff; border-radius: var(--radius); border: 1.5px solid var(--gray-200); padding: 1.75rem; margin-bottom: 1rem; box-shadow: 0 2px 12px rgba(37,99,235,0.07); }
+  .card label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card input[type="text"] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 16px; color: var(--gray-800); outline: none; transition: border-color 0.2s; }
+  .card input[type="text"]:focus { border-color: var(--blue); }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 1.25rem; }
+  .info-item { background: linear-gradient(135deg, #EFF6FF, #F5F3FF); border-radius: var(--radius-sm); padding: 12px 14px; border: 1px solid var(--blue-mid); }
+  .info-item .val { font-size: 20px; font-weight: 600; color: var(--blue); }
+  .info-item .lbl { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+  .ref-block { background: #fff; border-radius: var(--radius); border: 1.5px solid var(--gray-200); padding: 1.25rem 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 12px rgba(37,99,235,0.07); }
+  .ref-block .ref-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--purple); margin-bottom: 1rem; display: flex; align-items: center; gap: 6px; }
+  .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+  .ref-comp { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; background: var(--purple-light); border-radius: var(--radius-sm); border: 1px solid #DDD6FE; }
+  .ref-comp .code { font-size: 12px; font-weight: 700; color: var(--purple); font-family: 'DM Mono', monospace; flex-shrink: 0; margin-top: 1px; }
+  .ref-comp .label { font-size: 12px; color: #4C1D95; line-height: 1.4; }
+  .ref-savoirs { border-top: 1px solid var(--gray-200); padding-top: 10px; margin-top: 4px; }
+  .ref-savoirs .stitle { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--orange); margin-bottom: 6px; }
+  .savoir-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; background: var(--orange-light); border-radius: var(--radius-sm); border: 1px solid #FED7AA; margin-bottom: 6px; }
+  .savoir-item .scode { font-size: 12px; font-weight: 700; color: var(--orange); font-family: 'DM Mono', monospace; flex-shrink: 0; }
+  .savoir-item .slabel { font-size: 12px; color: #7C2D12; line-height: 1.4; }
+  .btn { display: block; width: 100%; padding: 14px; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; text-align: center; }
+  .btn-primary { background: linear-gradient(135deg, #2563EB, #7C3AED); color: #fff; }
+  .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-primary:disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; transform: none; }
+  .btn-outline { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); margin-top: 10px; }
+  .btn-outline:hover { background: var(--blue-light); }
+  .progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--gray-600); font-weight: 500; }
+  .progress-track { height: 7px; background: var(--gray-200); border-radius: 99px; margin-bottom: 1.25rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #2563EB, #7C3AED); border-radius: 99px; transition: width 0.4s ease; }
+  .timer-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 1rem; }
+  .timer-circle { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; font-family: 'DM Mono', monospace; border: 3px solid var(--blue); color: var(--blue); background: var(--blue-light); transition: all 0.5s; }
+  .timer-circle.warning { border-color: var(--orange); color: var(--orange); background: var(--orange-light); }
+  .timer-circle.danger { border-color: var(--red); color: var(--red); background: var(--red-light); animation: pulse 0.5s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .theme-tag { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 12px; border-radius: 99px; margin-bottom: 1rem; }
+  .theme-A { background: #EFF6FF; color: #1D4ED8; }
+  .theme-B { background: #F5F3FF; color: #5B21B6; }
+  .theme-C { background: #FFF7ED; color: #C2410C; }
+  .theme-D { background: #F0FDF4; color: #15803D; }
+  .theme-E { background: #FEF2F2; color: #B91C1C; }
+  .question { font-size: 17px; font-weight: 500; color: var(--gray-900); line-height: 1.55; margin-bottom: 1.25rem; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 13px 15px; border-radius: var(--radius-sm); border: 1.5px solid var(--gray-200); background: #fff; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--gray-800); text-align: left; transition: border-color 0.15s, background 0.15s, transform 0.1s; width: 100%; }
+  .opt:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-light); transform: translateX(3px); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--green); background: var(--green-light); color: #14532D; }
+  .opt.wrong { border-color: var(--red); background: var(--red-light); color: #7F1D1D; }
+  .opt-letter { width: 34px; height: 34px; border-radius: 50%; background: var(--gray-100); color: var(--gray-600); font-size: 13px; font-weight: 600; font-family: 'DM Mono', monospace; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .opt.correct .opt-letter { background: var(--green); color: #fff; }
+  .opt.wrong .opt-letter { background: var(--red); color: #fff; }
+  .feedback { margin-top: 1rem; border-radius: var(--radius-sm); padding: 14px 16px; display: none; font-size: 14px; line-height: 1.6; }
+  .feedback.correct { background: var(--green-light); border: 1.5px solid var(--green-mid); color: #14532D; }
+  .feedback.wrong { background: var(--red-light); border: 1.5px solid var(--red-mid); color: #7F1D1D; }
+  .feedback strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .next-btn { margin-top: 1rem; display: none; }
+  .result-hero { text-align: center; padding: 2rem 1rem 1.5rem; }
+  .result-hero .icon { font-size: 52px; margin-bottom: 0.75rem; }
+  .result-hero h2 { font-size: 24px; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; }
+  .score-display { font-size: 60px; font-weight: 600; font-family: 'DM Mono', monospace; background: linear-gradient(135deg, #2563EB, #7C3AED); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0.5rem 0; }
+  .mention { display: inline-block; padding: 6px 20px; border-radius: 99px; font-size: 13px; font-weight: 600; margin-bottom: 1.5rem; }
+  .mention.excellent { background: var(--green-light); color: var(--green); }
+  .mention.bien { background: var(--blue-light); color: var(--blue); }
+  .mention.passable { background: var(--orange-light); color: var(--orange); }
+  .mention.insuffisant { background: var(--red-light); color: var(--red); }
+  .recap-list { display: flex; flex-direction: column; gap: 8px; margin-top: 0.5rem; }
+  .recap-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--gray-600); line-height: 1.5; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--gray-50); border: 1px solid var(--gray-200); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .dot.ok { background: var(--green); }
+  .dot.ko { background: var(--red); }
+  .erreur-item { border-radius: var(--radius-sm); border: 1.5px solid var(--red-mid); background: var(--red-light); padding: 14px 16px; margin-bottom: 12px; }
+  .erreur-item .erreur-theme { font-size: 11px; font-weight: 600; color: var(--red); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .erreur-item .erreur-q { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 8px; line-height: 1.4; }
+  .erreur-item .erreur-bonne { font-size: 13px; color: var(--green); font-weight: 600; margin-bottom: 6px; }
+  .erreur-item .erreur-expl { font-size: 13px; color: var(--gray-600); line-height: 1.6; border-top: 1px solid var(--red-mid); padding-top: 8px; margin-top: 4px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .code-input-wrap { position: relative; margin-bottom: 1rem; }
+  .code-input-wrap input[type="password"] { width: 100%; padding: 12px 14px 12px 44px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-family: 'DM Mono', monospace; font-size: 20px; letter-spacing: 0.2em; color: var(--gray-800); outline: none; transition: border-color 0.2s; text-align: center; }
+  .code-input-wrap input[type="password"]:focus { border-color: var(--blue); }
+  .lock-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+  .code-error { color: var(--red); font-size: 13px; margin-top: 6px; display: none; font-weight: 500; }
+  #screen-code .card { text-align: center; }
+  #screen-code .card label { text-align: center; display: block; font-size: 14px; margin-bottom: 12px; text-transform: none; letter-spacing: 0; color: var(--gray-600); }
+  @media (max-width: 480px) {
+    .question { font-size: 15px; } .opt { font-size: 14px; padding: 11px 12px; }
+    .score-display { font-size: 44px; } .info-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ÉCRAN CODE D'ACCÈS -->
+  <div id="screen-code" class="screen active">
+    <div class="header">
+      <div class="badge">❄️ BTS MVVP – Climatisation Auto</div>
+      <h1>Quiz Formatif</h1>
+      <p>Accès restreint – Saisir le code d'accès</p>
+    </div>
+    <div class="card">
+      <label>🔐 Entrez le code d'accès pour démarrer le quiz</label>
+      <div class="code-input-wrap">
+        <span class="lock-icon">🔒</span>
+        <input type="password" id="access-code" placeholder="• • • • • •" maxlength="10" oninput="checkCode()" onkeydown="if(event.key==='Enter')validerCode()" />
+      </div>
+      <div class="code-error" id="code-error">❌ Code incorrect. Vérifiez auprès de votre formateur.</div>
+      <button class="btn btn-primary" id="btn-code" disabled onclick="validerCode()" style="margin-top:1rem">Valider →</button>
+    </div>
+  </div>
+
+  <!-- EN-TÊTE COMMUN -->
+  <div class="header" id="main-header" style="display:none">
+    <div class="badge">❄️ BTS MVVP – Climatisation Auto</div>
+    <h1>Quiz Formatif</h1>
+    <p>Correction immédiate · 30 secondes par question</p>
+  </div>
+
+  <!-- ÉCRAN ACCUEIL -->
+  <div id="screen-accueil" class="screen">
+    <div class="ref-block">
+      <div class="ref-title">📋 Compétences du référentiel BTS MV mobilisées</div>
+      <div class="ref-grid">
+        <div class="ref-comp"><span class="code">C1.1</span><span class="label">Décrire le fonctionnement du système</span></div>
+        <div class="ref-comp"><span class="code">C1.2</span><span class="label">Identifier les grandeurs d'entrée/sortie</span></div>
+        <div class="ref-comp"><span class="code">C1.3</span><span class="label">Caractériser les performances du système</span></div>
+        <div class="ref-comp"><span class="code">C2.1</span><span class="label">Valider le dysfonctionnement</span></div>
+        <div class="ref-comp"><span class="code">C2.2</span><span class="label">Émettre des hypothèses liées aux symptômes</span></div>
+        <div class="ref-comp"><span class="code">C2.3</span><span class="label">Effectuer des mesures et des essais</span></div>
+        <div class="ref-comp"><span class="code">C2.4</span><span class="label">Déterminer les éléments défaillants</span></div>
+        <div class="ref-comp"><span class="code">C3.2</span><span class="label">Remettre en conformité, régler, paramétrer</span></div>
+      </div>
+      <div class="ref-savoirs">
+        <div class="stitle">Savoirs associés</div>
+        <div class="savoir-item"><span class="scode">S3.1</span><span class="slabel">Climatisation automobile – cycle frigorifique – fluides frigorigènes – composants</span></div>
+        <div class="savoir-item"><span class="scode">S3.2</span><span class="slabel">Régulation, capteurs, actionneurs – maintenance et diagnostic du système de climatisation</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <label for="prenom">Ton prénom et nom</label>
+      <input type="text" id="prenom" placeholder="Ex : Lucas Martin" oninput="checkPrenom()" />
+      <div class="info-grid">
+        <div class="info-item"><div class="val">36</div><div class="lbl">Questions</div></div>
+        <div class="info-item"><div class="val">30s</div><div class="lbl">Par question</div></div>
+        <div class="info-item"><div class="val">~18 min</div><div class="lbl">Durée estimée</div></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-start" disabled onclick="startQuiz()">Commencer le quiz →</button>
+  </div>
+
+  <!-- ÉCRAN QUIZ -->
+  <div id="screen-quiz" class="screen">
+    <div class="progress-row">
+      <span id="q-num">Question 1 / 44</span>
+      <span id="q-score">Score : 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="card">
+      <div class="timer-row"><div class="timer-circle" id="timer-circle">30</div></div>
+      <div class="theme-tag theme-A" id="q-theme"></div>
+      <div class="question" id="q-text"></div>
+      <div class="options" id="q-options"></div>
+      <div class="feedback" id="feedback">
+        <strong id="fb-title"></strong>
+        <span id="fb-text"></span>
+      </div>
+      <button class="btn btn-primary next-btn" id="next-btn"></button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN RÉSULTATS -->
+  <div id="screen-results" class="screen">
+    <div class="card">
+      <div class="result-hero">
+        <div class="icon" id="res-icon">🏆</div>
+        <h2>Quiz terminé !</h2>
+        <div class="score-display" id="res-score">0 / 36</div>
+        <p id="res-pct" style="font-size:14px;color:var(--gray-600);margin-bottom:1rem"></p>
+        <div class="mention" id="res-mention"></div>
+      </div>
+      <div id="recap-title" style="font-size:13px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:none">Détail question par question</div>
+      <div class="recap-list" id="recap-list"></div>
+    </div>
+    <div id="erreurs-card" style="display:none">
+      <div style="font-size:15px;font-weight:600;color:var(--red);margin-bottom:10px;padding:0 4px">⚠️ Points à retravailler · <span id="nb-erreurs"></span></div>
+      <div id="erreurs-list"></div>
+    </div>
+    <button class="btn btn-primary" onclick="restart()" style="margin-top:0.5rem">🔄 Recommencer</button>
+  </div>
+
+</div>
+
+<script>
+const CODE_ACCES = "CLIM2025";
+const APPS_SCRIPT_URL = "";
+
+const questions = [
+  // ===== HISTORIQUE & GÉNÉRALITÉS =====
+  { theme:"Historique & Généralités", tc:"theme-A",
+    q:"Quel fluide frigorigène a été abandonné au profit du R134a car moins nocif pour l'environnement ?",
+    opts:["R22","R410A","R12","R600a"], correct:2,
+    expl:"Le R12 (Dichlorodifluorométhane) a été utilisé massivement depuis 1930 mais abandonné en 1992 au profit du R134a, moins nocif pour la couche d'ozone. Son utilisation a été interdite en 2000." },
+
+  { theme:"Historique & Généralités", tc:"theme-A",
+    q:"Quel est le pourcentage approximatif de véhicules climatisés en circulation en France aujourd'hui ?",
+    opts:["25 %","50 %","75 %","95 %"], correct:2,
+    expl:"Aujourd'hui, 75 % des véhicules en circulation en France sont climatisés, ce qui montre l'importance de maîtriser ce système pour un technicien BTS MVVP." },
+
+  { theme:"Historique & Généralités", tc:"theme-A",
+    q:"Comment la chaleur se propage-t-elle par conduction ?",
+    opts:["Par déplacement d'un fluide entre deux surfaces","D'une zone chaude vers une zone froide par contact direct sans changement de phase","Par rayonnement sans contact entre les corps","Par convection naturelle de l'air"], correct:1,
+    expl:"La conduction transmet la chaleur d'une zone à température plus haute vers une zone plus basse à travers un milieu par contact direct. Les matériaux en contact ne subissent aucun changement de phase." },
+
+  { theme:"Historique & Généralités", tc:"theme-A",
+    q:"Qu'est-ce que la transmission de chaleur par rayonnement ?",
+    opts:["Un transfert par contact physique direct","Un transfert via un fluide caloporteur","Un transfert entre deux corps sans contact, même dans le vide","Un transfert par conduction dans un métal"], correct:2,
+    expl:"La transmission par rayonnement permet la chaleur de circuler d'un corps chaud vers un corps froid sans contact, même dans le vide. L'exemple typique est le rayonnement solaire qui traverse l'espace." },
+
+  // ===== FINALITÉ DU SYSTÈME =====
+  { theme:"Finalité du système", tc:"theme-A",
+    q:"Quelle est la plage de température de confort recommandée dans un habitacle climatisé ?",
+    opts:["5 à 15°C","17 à 27°C","25 à 35°C","30 à 40°C"], correct:1,
+    expl:"Les conditions de confort dans un habitacle climatisé nécessitent une température entre 17 et 27°C, un taux d'humidité entre 35 et 70 %, une vitesse d'air de 0,3 m/s et un air filtré par filtre à pollen." },
+
+  { theme:"Finalité du système", tc:"theme-A",
+    q:"Que signifie réellement « faire du froid » dans un système de climatisation ?",
+    opts:["Créer du froid en produisant de l'énergie","Un retrait de la chaleur présente dans l'habitacle","Ajouter de l'air froid venant de l'extérieur","Refroidir le moteur par circulation d'eau"], correct:1,
+    expl:"Faire du froid, c'est en réalité un RETRAIT de la chaleur. Le système de climatisation n'crée pas de froid, il absorbe la chaleur de l'habitacle et la dissipe à l'extérieur du véhicule." },
+
+  { theme:"Finalité du système", tc:"theme-A",
+    q:"Quels sont les quatre effets permis par la climatisation dans l'habitacle ?",
+    opts:["Chauffer, filtrer, humidifier, pressuriser","Maintenir la température, assécher l'air, isoler de l'extérieur, éliminer les odeurs","Refroidir, accélérer l'air, ioniser, purifier","Ventiler, chauffer, dégivrer, recycler"], correct:1,
+    expl:"Le conditionnement d'air permet de maintenir la température, d'assécher l'air (désembuage), d'isoler l'habitacle de l'extérieur, et de traiter les odeurs. Ces quatre fonctions contribuent au confort des occupants." },
+
+  // ===== CYCLE FRIGORIFIQUE =====
+  { theme:"Cycle frigorifique", tc:"theme-B",
+    q:"D'où provient principalement le froid produit dans une climatisation automobile ?",
+    opts:["De la compression du gaz","De la vaporisation du fluide frigorigène et de sa détente","Du rayonnement du condenseur","De la circulation d'air forcée"], correct:1,
+    expl:"Le froid provient à 80% de la vaporisation du fluide frigorigène et à 10% de la détente de ce dernier. C'est le changement d'état liquide → gaz qui absorbe la chaleur de l'habitacle." },
+
+  { theme:"Cycle frigorifique", tc:"theme-B",
+    q:"Comment s'appelle l'échangeur dans lequel le fluide frigorigène passe de l'état liquide à l'état gazeux en absorbant la chaleur ?",
+    opts:["Le condenseur","Le compresseur","L'évaporateur","Le détendeur"], correct:2,
+    expl:"L'évaporateur est l'échangeur thermique où le fluide frigorigène s'évapore en absorbant la chaleur de l'air de l'habitacle. C'est la pièce maîtresse du refroidissement, situé dans le circuit d'air de l'habitacle." },
+
+  { theme:"Cycle frigorifique", tc:"theme-B",
+    q:"Quel est le rôle du condenseur dans le cycle frigorifique ?",
+    opts:["Comprimer le fluide pour augmenter sa pression","Détendre le fluide pour abaisser sa pression","Retirer la chaleur au fluide gazeux pour le liquéfier","Assécher et filtrer le fluide frigorigène"], correct:2,
+    expl:"Le condenseur évacue la chaleur prise lors de l'évaporation et lors du travail de compression. En perdant cette chaleur, le fluide passe de l'état gazeux à l'état liquide (condensation). Il est situé devant le radiateur." },
+
+  { theme:"Cycle frigorifique", tc:"theme-B",
+    q:"Quelle transformation subit le fluide dans le détendeur ?",
+    opts:["Compression isentropique","Condensation isobare","Détente isenthalpique (sans échange de chaleur)","Vaporisation isotherme"], correct:2,
+    expl:"La détente dans le détendeur est une transformation isenthalpique : sans échange de chaleur. La pression chute brutalement de la haute pression à la basse pression, et une partie du fluide se vaporise, abaissant la température." },
+
+  { theme:"Cycle frigorifique", tc:"theme-B",
+    q:"Quel est l'état du fluide frigorigène à la sortie du compresseur ?",
+    opts:["Liquide à basse pression","Vapeur à haute pression et haute température","Liquide à haute pression","Mélange liquide-vapeur à basse pression"], correct:1,
+    expl:"A la sortie du compresseur (point H2), le fluide est sous forme de vapeur à haute pression et haute température. Le compresseur aspire les vapeurs de l'évaporateur et les refoule vers le condenseur à haute pression." },
+
+  { theme:"Cycle frigorifique", tc:"theme-B",
+    q:"Quel est l'état du fluide à la sortie du détendeur (entrée évaporateur) ?",
+    opts:["Vapeur sèche à basse pression","Liquide pur à haute pression","Mélange liquide-vapeur à basse pression","Vapeur surchauffée à haute pression"], correct:2,
+    expl:"A la sortie du détendeur (point H4), le fluide est un mélange liquide-vapeur à basse pression et basse température. Une partie s'est vaporisée lors de la détente, abaissant fortement la température du fluide." },
+
+  // ===== FLUIDE FRIGORIGÈNE =====
+  { theme:"Fluides frigorigènes", tc:"theme-C",
+    q:"Quelle est la composition chimique du R134a ?",
+    opts:["CF2Cl2 (Dichlorodifluorométhane)","CH2FCF3 (Tétrafluoroéthane)","NH3 (Ammoniac)","SO2 (Anhydride sulfureux)"], correct:1,
+    expl:"Le R134a est le Tétrafluoroéthane de formule CH2FCF3. Il ne contient aucun atome de chlore, contrairement au R12, et ne détériore donc pas la couche d'ozone. Il est obtenu à partir de l'éthane." },
+
+  { theme:"Fluides frigorigènes", tc:"theme-C",
+    q:"Pourquoi le R134a ne peut-il pas être mélangé avec le R12 ?",
+    opts:["Parce qu'ils ont la même couleur","Parce qu'ils sont incompatibles entre eux et avec les matériaux des circuits","Parce que le R12 est plus léger","Parce qu'ils ont le même point d'ébullition"], correct:1,
+    expl:"R12 et R134a sont incompatibles entre eux et avec les matériaux des circuits (tuyaux, joints, huiles). Il ne faut jamais les mélanger. Le R12 est interdit depuis 1995 en première monte et 2000 en commercialisation." },
+
+  { theme:"Fluides frigorigènes", tc:"theme-C",
+    q:"Quelle caractéristique importante partagent les fluides R12 et R134a concernant leur masse volumique par rapport à l'air ?",
+    opts:["Ils sont plus légers que l'air","Ils ont la même densité que l'air","Ils sont environ 6 fois plus lourds que l'air","Ils sont solubles dans l'eau"], correct:2,
+    expl:"Les fluides frigorigènes R12 et R134a sont environ 6 fois plus lourds que l'air. Cela implique des précautions lors de fuites car ils s'accumulent en parties basses et peuvent déplacer l'oxygène dans un local mal ventilé." },
+
+  { theme:"Fluides frigorigènes", tc:"theme-C",
+    q:"Quelle norme de qualité doit respecter le fluide frigorigène R134a ?",
+    opts:["Norme E3500 : inexplosif, non toxique, incolore, inodore","Norme ISO 9001 : traçabilité garantie","Norme REACH : faible toxicité","Norme CE : conformité européenne"], correct:0,
+    expl:"La norme E3500 définit les caractéristiques du fluide frigorigène : inexplosif, non toxique, incolore, inodore, légèrement éthéré, non corrosif et miscible avec les lubrifiants du circuit." },
+
+  // ===== HUILES DE COMPRESSION =====
+  { theme:"Huiles de compression", tc:"theme-C",
+    q:"Pourquoi l'huile frigorigène circule-t-elle mélangée au fluide dans le circuit ?",
+    opts:["Pour augmenter la pression dans le circuit","Pour lubrifier les pièces mécaniques et améliorer l'étanchéité des raccords","Pour refroidir le condenseur","Pour absorber l'humidité résiduelle"], correct:1,
+    expl:"L'huile mélangée au fluide frigorigène lubrifie les pièces mécaniques du compresseur et améliore l'étanchéité des raccords en se déposant sur les plans de joint. Elle est spécialement conçue pour éviter la formation de givre." },
+
+  { theme:"Huiles de compression", tc:"theme-C",
+    q:"Quelle huile est utilisée pour les compresseurs R134a ?",
+    opts:["Huile minérale paraffinique","Huile synthétique PAG (polyalkylèneglycol) ou polyester","Huile de moteur SAE 5W30","Huile de boîte de vitesses"], correct:1,
+    expl:"Pour le R12, on utilise de l'huile minérale (paraffine). Pour le R134a, il faut une huile synthétique (PAG ou polyester) en raison de problèmes de miscibilité. Il est impératif de ne jamais mélanger les huiles des deux systèmes." },
+
+  { theme:"Huiles de compression", tc:"theme-C",
+    q:"Quelle propriété particulière de l'huile de climatisation impose des précautions de stockage ?",
+    opts:["Elle est fortement hygroscopique (absorbe l'humidité)","Elle est inflammable à basse température","Elle se solidifie à température ambiante","Elle réagit avec les métaux ferreux"], correct:0,
+    expl:"L'huile frigorigène est fortement hygroscopique : elle absorbe l'humidité de l'air très rapidement. Après ouverture d'un circuit, il faut remplacer l'huile et le filtre déshydrateur pour éviter la présence d'eau dans le circuit." },
+
+  // ===== COMPOSANTS : COMPRESSEUR =====
+  { theme:"Compresseur", tc:"theme-D",
+    q:"Sur quel état du fluide frigorigène le compresseur n'agit-il exclusivement ?",
+    opts:["Le fluide à l'état liquide","Le fluide en phase de vapeur sèche","Le fluide sous forme de mélange liquide-vapeur","Le fluide à l'état solide"], correct:1,
+    expl:"Le compresseur n'agit sur le fluide qu'en phase de vapeur sèche. Si du liquide pénètre dans le compresseur (coup de liquide), celui-ci peut être détruit car le liquide est incompressible." },
+
+  { theme:"Compresseur", tc:"theme-D",
+    q:"Quel est l'avantage principal d'un compresseur à cylindrée variable par rapport à un compresseur à cylindrée fixe ?",
+    opts:["Il est moins coûteux","Il réduit le cyclisme de l'embrayage, baisse la consommation et adapte le débit au régime moteur","Il ne nécessite pas d'huile lubrifiante","Il fonctionne sans embrayage électromagnétique"], correct:1,
+    expl:"Le compresseur à cylindrée variable évite le cyclisme de l'embrayage (confort), réduit la consommation en carburant et adapte automatiquement le débit de fluide au régime moteur et à la demande de froid." },
+
+  { theme:"Compresseur", tc:"theme-D",
+    q:"Que se passe-t-il si l'entrefer de l'embrayage électromagnétique est trop important ?",
+    opts:["Le compresseur tourne plus vite","Il y a glissement, échauffement et risque de grillage de l'embrayage","Le système s'arrête automatiquement","La pression haute augmente fortement"], correct:1,
+    expl:"Un entrefer trop important ou une mauvaise alimentation électrique entraîne un glissement de l'embrayage qui provoque son échauffement progressif jusqu'au grillage. Le glissement peut aussi être dû au grippage du compresseur." },
+
+  // ===== COMPOSANTS : CONDENSEUR =====
+  { theme:"Condenseur", tc:"theme-D",
+    q:"Quel est l'état du fluide frigorigène à l'entrée du condenseur ?",
+    opts:["Liquide à basse pression","Vapeur à haute pression et haute température","Mélange liquide-vapeur à basse pression","Liquide sous-refroidi à haute pression"], correct:1,
+    expl:"A l'entrée du condenseur, le fluide provient du compresseur sous forme gazeuse à haute pression et haute température (vapeur surchauffée). En perdant sa chaleur au condenseur, il se liquéfie progressivement." },
+
+  { theme:"Condenseur", tc:"theme-D",
+    q:"Pourquoi les condenseurs automobiles sont-ils fabriqués en aluminium ?",
+    opts:["Pour réduire le poids et éviter toute réaction chimique avec le fluide","Parce que l'aluminium conduit mieux la chaleur que le cuivre","Pour respecter une norme européenne obligatoire","Parce que l'aluminium résiste mieux aux hautes pressions"], correct:0,
+    expl:"Les condenseurs sont en aluminium afin d'éviter toute réaction chimique avec le fluide frigorigène et pour réduire le poids du véhicule. L'état de propreté du condenseur influence directement les valeurs de haute pression." },
+
+  // ===== COMPOSANTS : FILTRE DÉSHYDRATEUR =====
+  { theme:"Filtre déshydrateur", tc:"theme-D",
+    q:"Quelles sont les trois fonctions assurées par le filtre déshydrateur ?",
+    opts:["Comprimer, filtrer, chauffer","Assurer la réserve tampon de fluide, filtrer le fluide, retenir l'humidité","Réguler la pression, détecter les fuites, stocker l'huile","Refroidir, décomprimer, purifier l'air"], correct:1,
+    expl:"Le filtre déshydrateur assure trois fonctions essentielles : constituer une réserve tampon de fluide frigorigène, filtrer les impuretés en circulation, et retenir l'humidité contenue dans l'installation grâce aux sels dessiccateurs." },
+
+  { theme:"Filtre déshydrateur", tc:"theme-D",
+    q:"Que signifie la présence de bulles visibles dans le voyant de liquide du filtre déshydrateur ?",
+    opts:["Le circuit fonctionne parfaitement","Le fluide est bien liquide","Il y a un fonctionnement défectueux (charge insuffisante, excès d'huile ou grain de silicagel)","La pression est trop élevée"], correct:2,
+    expl:"Des bulles derrière le voyant indiquent un dysfonctionnement : charge en fluide insuffisante, excès d'huile, ou grain de silicagel. Attention : un circuit vide ou bien chargé peut aussi montrer un voyant clair, il faut croiser avec la mesure de pression." },
+
+  // ===== COMPOSANTS : DÉTENDEUR =====
+  { theme:"Détendeur", tc:"theme-D",
+    q:"En quoi consiste le rôle du détendeur thermostatique ?",
+    opts:["Comprimer le fluide frigorigène avant l'évaporateur","Réguler le débit de fluide dans l'évaporateur en fonction de la température de sortie","Filtrer les impuretés du circuit haute pression","Stocker le fluide frigorigène en excès"], correct:1,
+    expl:"Le détendeur thermostatique régule le débit de fluide injecté dans l'évaporateur selon la température du fluide en sortie d'évaporateur. Il assure une évaporation optimale et protège le compresseur contre les coups de liquide." },
+
+  { theme:"Détendeur", tc:"theme-D",
+    q:"Pourquoi le détendeur thermostatique n'est-il ni réglable ni réparable ?",
+    opts:["Pour des raisons de coût de fabrication","Car il est calibré en usine et son dysfonctionnement impose le remplacement complet","Car il est intégré à l'évaporateur","Car il est soudé à la canalisation"], correct:1,
+    expl:"Le détendeur est calibré précisément en usine pour fonctionner avec un fluide et des conditions spécifiques. En cas de dysfonctionnement important, il peut entraîner la destruction du compresseur (coup de liquide ou surchauffe), d'où son remplacement complet." },
+
+  // ===== COMPOSANTS : ÉVAPORATEUR =====
+  { theme:"Évaporateur", tc:"theme-D",
+    q:"Pourquoi une surchauffe est-elle appliquée au fluide frigorigène en sortie d'évaporateur ?",
+    opts:["Pour améliorer l'effet de refroidissement","Pour que le compresseur n'absorbe que du gaz, le liquide étant incompressible","Pour augmenter la pression basse","Pour réduire la consommation d'énergie"], correct:1,
+    expl:"La surchauffe garantit que seul du gaz entre dans le compresseur. Si du liquide (incompressible) pénétrait dans le compresseur, cela provoquerait un coup de liquide, susceptible de détruire les pistons ou la bielle du compresseur." },
+
+  { theme:"Évaporateur", tc:"theme-D",
+    q:"Quelles sont les trois fonctions de l'air pulsé traversant l'évaporateur ?",
+    opts:["Chauffé, accéléré, ionisé","Refroidi, déshumidifié et dépoussiéré","Filtré, humidifié, pressurisé","Réchauffé, séché, parfumé"], correct:1,
+    expl:"L'air traversant l'évaporateur est refroidi (il cède sa chaleur au fluide frigorigène), déshumidifié (la vapeur d'eau se condense sur les ailettes froides) et dépoussiéré (les poussières s'accrochent aux ailettes humides)." },
+
+  // ===== COMPOSANTS : PRESSOSTAT =====
+  { theme:"Pressostat & capteurs", tc:"theme-D",
+    q:"Quel est le rôle de la fonction de sécurité basse pression du pressostat ?",
+    opts:["Déclencher le ventilateur de refroidissement","Interdire le fonctionnement du compresseur si la pression est trop basse pour éviter sa destruction","Ouvrir le détendeur pour augmenter le débit","Couper l'alimentation électrique du GMV"], correct:1,
+    expl:"Si la pression descend en dessous du seuil bas, la charge en réfrigérant est beaucoup trop faible et provoquerait la destruction du compresseur par manque de lubrification. Le pressostat interdit alors le fonctionnement du compresseur." },
+
+  { theme:"Pressostat & capteurs", tc:"theme-D",
+    q:"Quelle est la fonction de commande du pressostat liée aux motoventilateurs ?",
+    opts:["Il coupe les GMV à haute pression","Il enclenche les motoventilateurs en grande vitesse si la pression dépasse un seuil haut","Il régule la vitesse des GMV en continu","Il commande le pulseur de l'habitacle"], correct:1,
+    expl:"Quand la pression dépasse le seuil haut défini (environ 17 bars), le pressostat informe le boîtier électronique qui enclenche les motoventilateurs en grande vitesse pour améliorer la condensation du réfrigérant." },
+
+  // ===== RÉGULATION =====
+  { theme:"Régulation et capteurs", tc:"theme-E",
+    q:"Quel est le rôle du thermostat électronique de l'évaporateur ?",
+    opts:["Mesurer la pression haute du circuit","Couper le compresseur si la température de l'évaporateur descend trop bas pour éviter le givrage","Réguler la vitesse du pulseur d'air","Commander le volet de recyclage d'air"], correct:1,
+    expl:"Le thermostat coupe l'alimentation du compresseur quand la température de l'évaporateur atteint environ 2,8°C. Si l'évaporateur givre, l'eau condensée gèle, obstrue le passage d'air et provoque une perte d'efficacité du système." },
+
+  { theme:"Régulation et capteurs", tc:"theme-E",
+    q:"Quel type de capteur est utilisé pour les sondes de température habitacle et extérieure ?",
+    opts:["CTN (Coefficient de Température Négatif)","CTP (Coefficient de Température Positif)","Capteur à effet Hall","Capteur piézoélectrique"], correct:0,
+    expl:"Les sondes de température intérieure et extérieure sont de type CTN : leur résistance diminue quand la température augmente. Le calculateur utilise cette information pour piloter les actionneurs du système de climatisation." },
+
+  { theme:"Régulation et capteurs", tc:"theme-E",
+    q:"Quel est le principe du capteur de qualité de l'air dans le système de climatisation ?",
+    opts:["Il mesure l'hygrométrie par effet capacitif","Il détecte les polluants (CO, HC, NOx, Cl) via une couche d'oxyde métallique chauffée et ferme l'arrivée d'air extérieur si trop polluée","Il mesure la vitesse de l'air entrant","Il contrôle la pression dans le circuit frigorifique"], correct:1,
+    expl:"Le capteur de pollution mesure les gaz polluants via une couche d'oxyde métallique chauffée sensible au CO, HC, NO et Cl. Si le niveau est trop élevé, le système ferme automatiquement l'arrivée d'air extérieur pour protéger les passagers." },
+
+  // ===== MAINTENANCE ET DIAGNOSTIC =====
+  { theme:"Maintenance & diagnostic", tc:"theme-E",
+    q:"Quelle est la périodicité recommandée pour l'échange du filtre déshydrateur ?",
+    opts:["Chaque année","Tous les deux ans lors d'une visite générale","Tous les cinq ans","Uniquement en cas de panne"], correct:1,
+    expl:"Tous les deux ans, une visite générale est effectuée incluant : contrôle des flexibles, du condenseur et évaporateur, de la courroie d'accessoire, échange du filtre déshydrateur et recyclage du fluide frigorifique." },
+
+  { theme:"Maintenance & diagnostic", tc:"theme-E",
+    q:"Quel dispositif de détection de fuite est préconisé pour les circuits R134a ?",
+    opts:["La bombe moussante uniquement","L'appareil à ultraviolets avec traceur fluorescent injecté au fluide","Le bipbip électronique uniquement","La mesure de pression seule"], correct:1,
+    expl:"Dans le circuit R134a, on préconise un appareil à UV. Un traceur fluorescent est injecté dans le fluide. Les fuites laissent des traces jaune-verdâtre fluorescentes visibles à la lampe UV, permettant une localisation précise." },
+
+  { theme:"Maintenance & diagnostic", tc:"theme-E",
+    q:"Que peut indiquer une basse pression trop basse associée à une haute pression normale ?",
+    opts:["Un condenseur encrassé","Une fuite interne au compresseur ou un givrage de l'évaporateur","Un excès de charge en fluide","Un détendeur bloqué en ouverture"], correct:1,
+    expl:"La combinaison BP trop basse + HP normale peut indiquer une fuite interne au compresseur (les gaz refoulés reviennent côté aspiration) ou un givrage de l'évaporateur (l'évaporation est réduite par la glace)." },
+
+  // ===== HYGIÈNE ET SÉCURITÉ =====
+  { theme:"Hygiène & sécurité", tc:"theme-E",
+    q:"Quels équipements de protection individuelle sont obligatoires lors des interventions sur le circuit frigorifique ?",
+    opts:["Casque et gants de travail classiques","Lunettes de protection intégrale et gants de protection en caoutchouc, dans un local ventilé","Masque à gaz et combinaison intégrale","Aucun équipement particulier si on évite de toucher le gaz"], correct:1,
+    expl:"Les mesures de protection imposent : lunettes de protection intégrale (projection possible de fluide à haute pression), gants stérilisés et gants de protection en caoutchouc, et travail dans un local ventilé pour éviter l'accumulation de gaz." },
+
+  { theme:"Hygiène & sécurité", tc:"theme-E",
+    q:"Comment doit-on stocker le fluide frigorigène ?",
+    opts:["Dans n'importe quel contenant, à l'abri de la lumière","Hermétiquement dans son emballage d'origine, dans un endroit sec, frais et bien ventilé, sans exposition à la chaleur","Dans des bonbonnes métalliques exposées au soleil","Au réfrigérateur à +4°C"], correct:1,
+    expl:"Le fluide frigorigène doit être conservé hermétiquement dans son emballage d'origine, dans un endroit sec, frais et bien ventilé. Il ne doit jamais être exposé à la chaleur, car il peut se transformer en gaz toxiques (halogénures d'hydrogène)." },
+
+  { theme:"Hygiène & sécurité", tc:"theme-E",
+    q:"Que faire en cas de contact du fluide frigorigène avec les yeux ?",
+    opts:["Mettre des lunettes et continuer le travail","Rincer abondamment à grande eau pendant quinze minutes et consulter un médecin","Appliquer une crème apaisante","Laisser sécher naturellement"], correct:1,
+    expl:"En cas de contact avec les yeux, il faut rincer abondamment à grande eau pendant quinze minutes et consulter impérativement un médecin. Le fluide frigorigène liquide peut provoquer des brûlures par effet de froid intense (évaporation rapide)." }
+];
+
+const CODE = CODE_ACCES;
+let shuffled = [], current = 0, score = 0, timer, timeLeft = 30, userAnswers = [];
+const LETTERS = ['A','B','C','D'];
+
+function checkCode() {
+  const v = document.getElementById('access-code').value;
+  document.getElementById('btn-code').disabled = v.length < 3;
+}
+function validerCode() {
+  const v = document.getElementById('access-code').value.toUpperCase();
+  if (v === CODE) {
+    document.getElementById('screen-code').classList.remove('active');
+    document.getElementById('main-header').style.display = 'block';
+    show('screen-accueil');
+  } else {
+    document.getElementById('code-error').style.display = 'block';
+    document.getElementById('access-code').value = '';
+    document.getElementById('btn-code').disabled = true;
+  }
+}
+function checkPrenom() {
+  document.getElementById('btn-start').disabled = document.getElementById('prenom').value.trim().length < 2;
+}
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+function startQuiz() {
+  shuffled = shuffle(questions);
+  current = 0; score = 0; userAnswers = [];
+  show('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = shuffled[current];
+  document.getElementById('q-num').textContent = `Question ${current+1} / ${shuffled.length}`;
+  document.getElementById('q-score').textContent = `Score : ${score}`;
+  document.getElementById('progress-fill').style.width = `${(current/shuffled.length)*100}%`;
+  const themeEl = document.getElementById('q-theme');
+  themeEl.textContent = q.theme;
+  themeEl.className = `theme-tag ${q.tc}`;
+  document.getElementById('q-text').textContent = q.q;
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  const shuffledOpts = shuffle(q.opts.map((o,i)=>({text:o,orig:i})));
+  shuffledOpts.forEach((o,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span>${o.text}`;
+    btn.onclick = () => answer(o.orig, shuffledOpts, q);
+    opts.appendChild(btn);
+  });
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timer);
+  timeLeft = 30;
+  const circle = document.getElementById('timer-circle');
+  circle.textContent = 30;
+  circle.className = 'timer-circle';
+  timer = setInterval(() => {
+    timeLeft--;
+    circle.textContent = timeLeft;
+    if (timeLeft <= 10 && timeLeft > 5) circle.className = 'timer-circle warning';
+    if (timeLeft <= 5) circle.className = 'timer-circle danger';
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      timeoutAnswer();
+    }
+  }, 1000);
+}
+
+function timeoutAnswer() {
+  const q = shuffled[current];
+  userAnswers.push({correct: false, theme: q.theme});
+  document.querySelectorAll('.opt').forEach((btn,i) => {
+    btn.disabled = true;
+    const opts = Array.from(document.getElementById('q-options').children);
+    // find which button has the correct original index
+  });
+  // highlight correct answer
+  const optBtns = document.querySelectorAll('.opt');
+  const optsData = [];
+  optBtns.forEach(btn => {
+    // We need to re-identify correct - find via text matching
+  });
+  showFeedback(false, q);
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = current < shuffled.length-1 ? 'Question suivante →' : 'Voir les résultats →';
+  nextBtn.onclick = next;
+}
+
+function answer(origIdx, shuffledOpts, q) {
+  clearInterval(timer);
+  const isCorrect = origIdx === q.correct;
+  if (isCorrect) score++;
+  userAnswers.push({correct: isCorrect, theme: q.theme});
+  const optBtns = document.querySelectorAll('.opt');
+  optBtns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (shuffledOpts[i].orig === q.correct) btn.classList.add('correct');
+    else if (shuffledOpts[i].orig === origIdx && !isCorrect) btn.classList.add('wrong');
+  });
+  showFeedback(isCorrect, q);
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = current < shuffled.length-1 ? 'Question suivante →' : 'Voir les résultats →';
+  nextBtn.onclick = next;
+}
+
+function showFeedback(isCorrect, q) {
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+  document.getElementById('fb-title').textContent = isCorrect ? '✅ Bonne réponse !' : '❌ Mauvaise réponse';
+  document.getElementById('fb-text').textContent = q.expl;
+  fb.style.display = 'block';
+}
+
+function next() {
+  current++;
+  if (current < shuffled.length) renderQuestion();
+  else showResults();
+}
+
+function showResults() {
+  show('screen-results');
+  const pct = Math.round((score/shuffled.length)*100);
+  document.getElementById('res-score').textContent = `${score} / ${shuffled.length}`;
+  document.getElementById('res-pct').textContent = `soit ${pct}% de bonnes réponses`;
+  let icon, mention, cls;
+  if (pct >= 80) { icon='🏆'; mention='Excellent – Maîtrise acquise'; cls='excellent'; }
+  else if (pct >= 60) { icon='👍'; mention='Bien – Quelques points à revoir'; cls='bien'; }
+  else if (pct >= 40) { icon='📖'; mention='Passable – Revoir le cours'; cls='passable'; }
+  else { icon='⚠️'; mention='Insuffisant – Cours à relire attentivement'; cls='insuffisant'; }
+  document.getElementById('res-icon').textContent = icon;
+  const m = document.getElementById('res-mention');
+  m.textContent = mention; m.className = `mention ${cls}`;
+
+  const recap = document.getElementById('recap-list');
+  recap.innerHTML = '';
+  document.getElementById('recap-title').style.display = 'block';
+  userAnswers.forEach((a,i) => {
+    const el = document.createElement('div');
+    el.className = 'recap-item';
+    el.innerHTML = `<span class="dot ${a.correct?'ok':'ko'}"></span><span><strong>Q${i+1}</strong> — ${a.theme} : ${a.correct ? 'Correct ✓' : 'Incorrect ✗'}</span>`;
+    recap.appendChild(el);
+  });
+
+  const erreurs = userAnswers.filter(a => !a.correct);
+  if (erreurs.length > 0) {
+    document.getElementById('erreurs-card').style.display = 'block';
+    document.getElementById('nb-erreurs').textContent = `${erreurs.length} erreur${erreurs.length>1?'s':''} sur ${shuffled.length} questions`;
+    const errList = document.getElementById('erreurs-list');
+    errList.innerHTML = '';
+    userAnswers.forEach((a,i) => {
+      if (a.correct) return;
+      const q = shuffled[i];
+      const div = document.createElement('div');
+      div.className = 'erreur-item';
+      div.innerHTML = `
+        <div class="erreur-theme">${q.theme}</div>
+        <div class="erreur-q">Q${i+1}. ${q.q}</div>
+        <div class="erreur-bonne">✓ Bonne réponse : ${q.opts[q.correct]}</div>
+        <div class="erreur-expl">💡 ${q.expl}</div>`;
+      errList.appendChild(div);
+    });
+  }
+}
+
+function restart() {
+  document.getElementById('prenom').value = '';
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('erreurs-card').style.display = 'none';
+  document.getElementById('access-code').value = '';
+  document.getElementById('btn-code').disabled = true;
+  document.getElementById('code-error').style.display = 'none';
+  document.getElementById('main-header').style.display = 'none';
+  show('screen-code');
+}
+</script>
+</body>
+</html>
